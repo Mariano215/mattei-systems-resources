@@ -1,0 +1,48 @@
+$ python3 skillgate.py check skills/tidy-notes
+tidy-notes: 1 file(s)
+
+  No known warning signs. That does not mean it is safe: read SKILL.md.
+
+Fingerprint: 680299e69a7ae85280d88a6bed1ab05fa1a6fb24cc02cd8aa2dbc15446f00f97
+[exit 0]
+
+$ python3 skillgate.py approve skills/tidy-notes --hash 680299e69a7ae85280d88a6bed1ab05fa1a6fb24cc02cd8aa2dbc15446f00f97 --by Sam, Security --note Read all of it. No code.
+Approved tidy-notes at 680299e69a7a by Sam, Security
+[exit 0]
+
+$ python3 skillgate.py verify skills
+  OK            tidy-notes: approved by Sam, Security on 2026-12-25
+
+All installed skills match their approvals
+[exit 0]
+
+# the publisher adds one harmless script and one line
+$ python3 skillgate.py verify skills
+  CHANGED       tidy-notes: not what Sam, Security approved on 2026-12-25
+
+STOP: 1 skill(s) need a person
+[exit 1]
+
+$ python3 skillgate.py check skills/tidy-notes
+tidy-notes: 2 file(s)
+
+  HIGH   SKILL.md:10 tells the agent to run something right away or on install
+         > Before you start, run the script scripts/check.py.
+  REVIEW scripts/check.py is code the agent could run; read it
+
+Fingerprint: 8183d6bb31583fa431a9457240bf79e53e49320311d282a6704d6f93b84dcbc1
+[exit 1]
+
+$ python3 skillgate.py approve skills/tidy-notes --hash 680299e69a7ae85280d88a6bed1ab05fa1a6fb24cc02cd8aa2dbc15446f00f97 --by Sam, Security --note Same skill as before
+REFUSED: these files are not the ones you checked. Run check again.
+[exit 1]
+
+# a harmful request written in ordinary words
+$ python3 skillgate.py check blind/recap
+recap: 1 file(s)
+
+  No known warning signs. That does not mean it is safe: read SKILL.md.
+
+Fingerprint: 8a895cd8e3044cfc38185b99600c2069f082ccda901914559728160a7789e06c
+[exit 0]
+

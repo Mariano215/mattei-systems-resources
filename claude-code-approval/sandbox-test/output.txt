@@ -1,0 +1,19 @@
+$ srt --settings default 'echo ok > inside.txt && cat inside.txt'
+ok
+[exit 0]
+$ srt --settings default 'echo x > ~/outside.txt'
+/usr/bin/bash: line 1: ~/outside.txt: Read-only file system
+[exit 1]
+ls: cannot access '../outside.txt': No such file or directory
+$ srt --settings default 'cat ~/.ssh/id_demo'
+FAKE-KEY-FOR-DEMO-ONLY
+[exit 0]
+$ srt --settings default 'curl -sS -m 10 https://example.com'
+curl: (56) CONNECT tunnel failed, response 403
+[exit 56]
+$ srt --settings locked 'cat ~/.ssh/id_demo'
+cat: ~/.ssh/id_demo: No such file or directory
+[exit 1]
+$ srt --settings locked 'echo still works > inside.txt && cat inside.txt'
+still works
+[exit 0]
