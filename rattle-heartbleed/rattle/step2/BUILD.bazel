@@ -1,0 +1,7 @@
+load("@rattle//bazel:rules.bzl", "rattle_binary")
+
+rattle_binary(
+    name = "step2",
+    tags = ["manual"],  # The build has to fail.
+    deps = ["@rattle//library/std"],
+)

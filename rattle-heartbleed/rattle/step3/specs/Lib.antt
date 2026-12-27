@@ -1,0 +1,7 @@
+from RattleGenerated.Prelude use List, None, Option, Some, cond, eqb, leb, length, take, ℕ, ◌&&◌, ◌*◌, ◌+◌, ◌∷◌
+
+-- The whole meaning of a request: a kind of 1, a big-endian length, and at least that many bytes, which are the answer.
+abbrev pub answer : List ℕ → Option (List ℕ)
+answer (kind ∷ high ∷ low ∷ rest) =
+    cond (eqb kind 1 && leb (high * 256 + low) (length rest)) (Some (take (high * 256 + low) rest)) None
+answer _ = None
