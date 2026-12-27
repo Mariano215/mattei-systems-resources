@@ -6,6 +6,7 @@ Checklists, scripts, and sample settings from our videos. Free to use, with noth
 | --- | --- |
 | [ai-skill-approval](ai-skill-approval) | A checklist and a Python script that approve an AI skill by its exact contents, then flag any change |
 | [claude-code-approval](claude-code-approval) | A fill-in approval memo, sample managed settings, and a sandbox test with a fake key |
+| [rattle-heartbleed](rattle-heartbleed) | A small Heartbleed server in Rust, Rattle, and Verus: watch it leak, write one promise, and see the leak refused |
 
 ## Check an AI skill
 

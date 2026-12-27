@@ -1,0 +1,30 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+from Rattle.core.specs.Lemmas.Unsafe.Elements use at_take, take_next
+from Rattle.step3.crate.needs use reply-loop-i-init-goal, reply-loop-i-preserved-goal
+from Rattle.step3.crate.proofs.Parsing use past_header
+from RattleGenerated.Prelude use [], drop, take, ◌++◌, ◌+◌, ◌∷◌, ◌≡◌, ◌<◌
+from native.List use get_elem?
+from std.Path use ◌∙◌
+
+pub mod Parsing
+
+-- Rattle tries this on every goal. It proves all that is true except the loop's step at the end of this file.
+pub from Rattle.core.specs.Lemmas.Auto use with_elements as default_tactic
+
+-- Before the loop: the claimed length has to be within what was received.
+-- `grind` could prove this too. If it is false, `omega` prints numbers that break it.
+pub reply-loop-i-init {𝓁} : reply-loop-i-init-goal {𝓁}
+reply-loop-i-init known = (grind, omega, grind, grind)
+
+-- In the loop: after each turn, the payload is one byte longer and still part of the request.
+pub reply-loop-i-preserved {𝓁} : reply-loop-i-preserved-goal {𝓁}
+reply-loop-i-preserved known =
+  let request = take known.args.received known.args.buffer.now in
+  let i = known.loop-i.i in
+  let inside : 3 + i < known.args.received = grind in
+  let byte = past_header request i ∙ at_take known.args.buffer.now known.args.received (3 + i) inside ∙ known.element-buffer-4.is in
+  let next : take (i + 1) (drop 3 request) ≡ take i (drop 3 request) ++ [ known.element-buffer-4.value ] =
+      take_next (drop 3 request) i byte in
+  (grind, grind, grind, grind only (next, known.push.ensures.value, known.loop-i.invariant, known.i.is))

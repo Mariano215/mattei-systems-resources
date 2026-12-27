@@ -1,0 +1,11 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Rattle.step1.crate.given use reply-given
+from RattleGenerated.Prelude use length, ◌+◌, ◌-◌, ◌≤◌
+
+abbrev pub reply {𝓁} : reply-given {𝓁, _}
+reply = record {
+  loop-i = λ now. (now.i ≤ now.count) × (3 + now.count ≤ length now.buffer.now);
+  loop-i-measure = λ now. now.count - now.i;
+}

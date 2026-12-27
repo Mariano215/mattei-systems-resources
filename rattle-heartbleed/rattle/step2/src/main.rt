@@ -1,0 +1,55 @@
+//! Step 2: the same bug, with a promise. Rattle refuses to build it.
+
+#![targets("x86_64-linux")]
+
+/// Answers a heartbeat: a kind of 1, a two-byte length, then that many bytes to send back.
+/// Only the first `received` bytes of the buffer came with this request. The rest is left from earlier ones.
+#[total]
+fn reply(buffer: &[u8], received: usize) -> Option<Vec<u8>>
+    requires { received ≤ length buffer.now }
+    ensures { result ≡ specs.answer (take received buffer.now) }
+{
+    if received < 3 || buffer[0] != 1 {
+        return None;
+    }
+    let count = buffer[1] as usize * 256 + buffer[2] as usize;
+    if count > buffer.len() - 3 {
+        return None;
+    }
+    let mut payload = Vec::new();
+    let mut i = 0;
+    while i < count {
+        payload.push(buffer[3 + i]);
+        i += 1;
+    }
+    Some(payload)
+}
+
+/// Copies a message to the start of the buffer, like a read from the network, and gives its length.
+#[total]
+fn receive(buffer: &mut [u8], message: &[u8]) -> usize
+    requires { length message.now ≤ length buffer.old }
+    ensures { result ≡ length message.now }
+    ensures { length buffer.new ≡ length buffer.old }
+{
+    buffer.split_at_mut(message.len()).0.copy_from_slice(message);
+    message.len()
+}
+
+#[unconfined]
+fn show(who: &str, answer: Option<Vec<u8>>) {
+    match answer {
+        Some(payload) => println!("{who} gets: {}", String::from_utf8_lossy(&payload)),
+        None => println!("{who} gets: nothing, the request is refused"),
+    }
+}
+
+#[unconfined]
+fn main() {
+    let mut buffer = [0u8; 64];
+    let received = receive(&mut buffer, b"\x01\x00\x1auser=alice&pin=4921&ok=yes");
+    show("Alice", reply(&buffer, received));
+    // The attacker sends 2 bytes and asks for 26 back.
+    let received = receive(&mut buffer, b"\x01\x00\x1ahi");
+    show("The attacker", reply(&buffer, received));
+}

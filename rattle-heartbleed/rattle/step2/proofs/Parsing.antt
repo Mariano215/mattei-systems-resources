@@ -1,0 +1,14 @@
+from Prim.Native.Nat use suc
+from RattleGenerated.Prelude use List, [], drop, refl, ℕ, ◌+◌, ◌∷◌, ◌≡◌
+from native.List use get_elem?
+from std.Path use ap, ◌∙◌
+
+-- The payload starts after three bytes.
+pub past_header : (request : List ℕ) (i : ℕ) → get_elem? (drop 3 request) i ≡ get_elem? request (3 + i)
+past_header request i = go request ∙ ap (get_elem? request) (let same : suc (suc (suc i)) ≡ 3 + i = omega in same)
+  where
+    go : (list : List ℕ) → get_elem? (drop 3 list) i ≡ get_elem? list (suc (suc (suc i)))
+    go [] = refl
+    go (_ ∷ []) = refl
+    go (_ ∷ _ ∷ []) = refl
+    go (_ ∷ _ ∷ _ ∷ _) = refl
